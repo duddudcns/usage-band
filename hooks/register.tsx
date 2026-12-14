@@ -310,9 +310,10 @@ export function parseClaudeUsage(data: Record<string, unknown>): Usage['limits']
 }
 
 // 이 엔드포인트는 요청 제한이 빡빡하다: 세션마다 1분 조회하면 세션 수만큼 늘어 429가 났다(실측).
-// 그래서 같은 설정 폴더의 모든 세션(프로세스)이 파일 하나를 함께 쓴다. 전체에서 1분에 한 번만 서버에 묻고, 나머지는 파일을 읽는다.
+// 그래서 같은 설정 폴더의 모든 세션(프로세스)이 파일 하나를 함께 쓴다. 전체에서 5분에 한 번만 서버에 묻고, 나머지는 파일을 읽는다.
 // 파일엔 토큰이 없다(사용률·리셋 시각·다음 조회 가능 시각뿐).
-const CLAUDE_POLL_MS = 60_000
+// 5분: zerosub·Paseo 도 같은 엔드포인트를 읽어 1분 주기면 429 가 계속 났다(2026-12-14).
+const CLAUDE_POLL_MS = 5 * 60_000
 const CLAUDE_BACKOFF_MIN_MS = 2 * 60_000
 const CLAUDE_BACKOFF_MAX_MS = 30 * 60_000
 const CLAUDE_RETRY_AFTER_MAX_MS = 60 * 60_000 // 서버가 준 대기 시간은 존중하되 1시간을 넘기지 않는다
